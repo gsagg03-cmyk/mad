@@ -111,6 +111,8 @@ def create_batch():
         if not data:
             return error_response('Request data is required', 400)
         
+        print(f"[BATCH CREATE] Received data: {data}")  # Debug log
+        
         # Required fields - name and class
         required_fields = ['name', 'class']
         missing_fields = [field for field in required_fields if not data.get(field)]
@@ -157,6 +159,9 @@ def create_batch():
         return success_response('Batch created successfully', {'batch': batch_data}, 201)
         
     except Exception as e:
+        print(f"[BATCH CREATE ERROR] {type(e).__name__}: {str(e)}")  # Debug log
+        import traceback
+        traceback.print_exc()  # Print full traceback
         db.session.rollback()
         return error_response(f'Failed to create batch: {str(e)}', 500)
 

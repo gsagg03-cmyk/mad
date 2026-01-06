@@ -88,6 +88,7 @@ def get_students():
             student_data['motherName'] = student_data.get('mother_name', '')
             student_data['address'] = student_data.get('address', '')
             student_data['school'] = student_data.get('address', '')
+            student_data['rollNumber'] = student_data.get('roll_number', None)
             
             students_data.append(student_data)
         
@@ -181,6 +182,7 @@ def create_student():
             guardian_name=data.get('guardianName', '').strip() if data.get('guardianName') else None,
             mother_name=data.get('motherName', '').strip() if data.get('motherName') else None,
             emergency_contact=data.get('emergencyContact', '').strip() if data.get('emergencyContact') else None,
+            roll_number=data.get('rollNumber') if data.get('rollNumber') else None,  # Add roll number
             is_active=data.get('isActive', True)
         )
         
@@ -213,6 +215,7 @@ def create_student():
         student_data['motherName'] = student_data.get('mother_name', '')
         student_data['address'] = student_data.get('address', '')
         student_data['school'] = student_data.get('address', '')
+        student_data['rollNumber'] = student_data.get('roll_number', None)
         
         if student.batches:
             student_data['batch'] = {
@@ -320,6 +323,9 @@ def update_student(student_id):
         if 'emergencyContact' in data:
             student.emergency_contact = data['emergencyContact'].strip() if data['emergencyContact'] else None
         
+        if 'rollNumber' in data:
+            student.roll_number = data['rollNumber'] if data['rollNumber'] else None
+        
         if 'isActive' in data:
             student.is_active = data['isActive']
         
@@ -346,6 +352,7 @@ def update_student(student_id):
         student_data['motherName'] = student_data.get('mother_name', '')
         student_data['address'] = student_data.get('address', '')
         student_data['school'] = student_data.get('address', '')
+        student_data['rollNumber'] = student_data.get('roll_number', None)
         
         if student.batches:
             student_data['batch'] = {

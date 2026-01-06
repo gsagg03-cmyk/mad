@@ -1,8 +1,14 @@
 <div x-data="studentManagement()" x-init="loadStudents()">
     <div class="flex justify-between items-center mb-6">
-        <h2 class="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            👨‍🎓 Student Management
-        </h2>
+        <div>
+            <h2 class="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                👨‍🎓 Student Management
+            </h2>
+            <p class="text-sm text-gray-600 mt-1">
+                <i class="fas fa-info-circle text-blue-500"></i>
+                Set roll numbers manually or they will update automatically after বার্ষিক পরীক্ষা
+            </p>
+        </div>
         <div class="flex space-x-3">
             <button @click="loadStudents()" class="bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-200" title="Refresh Data">
                 <i class="fas fa-sync-alt mr-2"></i>Refresh
@@ -57,6 +63,7 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Roll (রোল)</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student Name</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Parents Info</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone (Login)</th>
@@ -69,6 +76,17 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     <template x-for="student in filteredStudents" :key="student.id">
                         <tr class="hover:bg-gray-50">
+                            <!-- Roll Number -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center justify-center">
+                                    <template x-if="student.rollNumber">
+                                        <span class="inline-flex items-center justify-center w-10 h-10 bg-blue-100 text-blue-800 font-bold text-sm rounded-full" x-text="student.rollNumber"></span>
+                                    </template>
+                                    <template x-if="!student.rollNumber">
+                                        <span class="text-gray-400 text-xs">-</span>
+                                    </template>
+                                </div>
+                            </td>
                             <!-- Student Name -->
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center">
@@ -217,6 +235,21 @@
                                 <option :value="batch.id" x-text="batch.name"></option>
                             </template>
                         </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Roll Number (রোল নং) 
+                            <span class="text-xs text-gray-500">(Optional)</span>
+                        </label>
+                        <input type="number" 
+                               x-model="studentForm.rollNumber" 
+                               class="form-input" 
+                               placeholder="e.g., 1, 2, 3..."
+                               min="1">
+                        <p class="text-xs text-gray-500 mt-1">
+                            💡 You can set this manually. It will be updated automatically when বার্ষিক পরীক্ষা results are finalized.
+                        </p>
                     </div>
 
                     <div class="flex justify-end space-x-3 pt-4">
@@ -492,7 +525,8 @@ function studentManagement() {
             motherName: '',
             address: '',
             school: '',
-            batchId: ''
+            batchId: '',
+            rollNumber: null
         },
 
         // Modern toast notification

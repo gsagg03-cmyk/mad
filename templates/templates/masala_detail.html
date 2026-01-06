@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ masala.title if masala else 'লোড হচ্ছে...' }} - মাদ্রাসা উম্মুল কুরা{% endblock %}
+{% block title %}{{ masala.title if masala else 'লোড হচ্ছে...' }} - মাদরাসা উম্মুলকুরা{% endblock %}
 
 {% block extra_head %}
 <!-- Facebook Open Graph Meta Tags -->
@@ -157,7 +157,7 @@ function masalaDetailPage() {
                 if (data.success) {
                     this.masala = data.data;
                     // Update page title dynamically
-                    document.title = `${this.masala.title} - মাদ্রাসা উম্মুল কুরা`;
+                    document.title = `${this.masala.title} - মাদরাসা উম্মুলকুরা`;
                 } else {
                     console.error('Failed to load masala:', data.message);
                 }

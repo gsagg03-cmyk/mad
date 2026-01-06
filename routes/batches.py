@@ -49,9 +49,7 @@ def get_batches():
             batch_info = serialize_batch(batch)
             
             # Extract class from description if available
-            if ' - ' in batch.description:
-                class_name = batch.description.split(' - ')[0]
-                batch_info['class'] = class_name
+            batch_info['class'] = batch.description if batch.description else 'Not set'
             
             # Add current student count
             batch_info['currentStudents'] = len([s for s in batch.students if s.is_active])
@@ -106,15 +104,15 @@ def get_batch(batch_id):
 @login_required
 @require_role(UserRole.TEACHER, UserRole.SUPER_USER)
 def create_batch():
-    """Create a new batch - requires name, class, and subject"""
+    """Create a new batch - requires name and class"""
     try:
         data = request.get_json()
         
         if not data:
             return error_response('Request data is required', 400)
         
-        # Required fields - name, class, and subject
-        required_fields = ['name', 'class', 'subject']
+        # Required fields - name and class
+        required_fields = ['name', 'class']
         missing_fields = [field for field in required_fields if not data.get(field)]
         
         if missing_fields:
@@ -122,22 +120,13 @@ def create_batch():
         
         # Validate class is one of the allowed values
         allowed_classes = [
-            'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5',
+            'Baby Class', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5',
             'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10',
             'HSC 1st Year', 'HSC 2nd Year'
         ]
         class_name = data['class'].strip()
         if class_name not in allowed_classes:
             return error_response(f'Class must be one of: {", ".join(allowed_classes)}', 400)
-        
-        # Validate subject is one of the allowed values
-        allowed_subjects = [
-            'Mathematics', 'Higher Mathematics', 'Physics', 'Chemistry', 
-            'Biology', 'English', 'Bangla', 'ICT', 'General Science'
-        ]
-        subject = data['subject'].strip()
-        if subject not in allowed_subjects:
-            return error_response(f'Subject must be one of: {", ".join(allowed_subjects)}', 400)
         
         # Check if batch name already exists
         existing_batch = Batch.query.filter_by(name=data['name'].strip()).first()
@@ -150,18 +139,13 @@ def create_batch():
         # Create new batch with required fields
         batch = Batch(
             name=data['name'].strip(),
-            subject=subject,
             start_date=start_date,
-            description=f"{class_name} - {subject}",
+            description=class_name,  # Just use class name as description
             status='active',
             is_active=True,
             fee_amount=Decimal('0.00'),
             max_students=50
         )
-        
-        # Store class information in the description or add a class field to the model
-        # For now, we'll include it in the description
-        batch.description = f"{class_name} - {subject}"
         
         db.session.add(batch)
         db.session.commit()
@@ -201,42 +185,22 @@ def update_batch(batch_id):
             if existing_batch:
                 return error_response('Batch with this name already exists', 409)
         
-        # Handle class and subject updates
-        if 'class' in data or 'subject' in data:
-            current_class = None
-            current_subject = batch.subject
-            
-            # Extract current class from description if it exists
-            if ' - ' in batch.description:
-                current_class = batch.description.split(' - ')[0]
-            
-            new_class = data.get('class', current_class)
-            new_subject = data.get('subject', current_subject)
+        # Handle class updates
+        if 'class' in data:
+            new_class = data.get('class')
             
             # Validate class if provided
             if new_class:
                 allowed_classes = [
-                    'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5',
+                    'Baby Class', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5',
                     'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10',
                     'HSC 1st Year', 'HSC 2nd Year'
                 ]
                 if new_class not in allowed_classes:
                     return error_response(f'Class must be one of: {", ".join(allowed_classes)}', 400)
-            
-            # Validate subject if provided
-            if new_subject:
-                allowed_subjects = [
-                    'Mathematics', 'Higher Mathematics', 'Physics', 'Chemistry', 
-                    'Biology', 'English', 'Bangla', 'ICT', 'General Science'
-                ]
-                if new_subject not in allowed_subjects:
-                    return error_response(f'Subject must be one of: {", ".join(allowed_subjects)}', 400)
                 
-                batch.subject = new_subject
-            
-            # Update description with class and subject
-            if new_class and new_subject:
-                batch.description = f"{new_class} - {new_subject}"
+                # Update description with just the class name
+                batch.description = new_class
         
         # Update other allowed fields
         updatable_fields = ['name']

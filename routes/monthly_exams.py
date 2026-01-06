@@ -154,6 +154,7 @@ def create_monthly_exam():
         monthly_exam = MonthlyExam(
             title=data['title'],
             description=data.get('description', ''),
+            term_name=data.get('term_name', ''),  # Add term_name field
             month=month,
             year=year,
             total_marks=total_marks,
@@ -757,14 +758,28 @@ def generate_monthly_ranking(exam_id):
             # ALWAYS use previous month's roll number map, ignore current roll_number
             user_id = rank_data['user_id']
             
-            # Inherit from previous month or assign new roll number
-            if user_id in prev_roll_map:
-                roll_number = prev_roll_map[user_id]
-                print(f"✅ User {user_id}: Inherited roll {roll_number} from previous month")
+            # Check if this is বার্ষিক পরীক্ষা (Annual Exam) - if so, reassign rolls based on rank
+            is_annual_exam = monthly_exam.term_name == 'বার্ষিক পরীক্ষা'
+            
+            if is_annual_exam:
+                # For Annual Exam: Roll number = Rank position (1st gets roll 1, 2nd gets roll 2, etc.)
+                roll_number = rank_data['position']
+                print(f"📚 বার্ষিক পরীক্ষা: User {user_id} gets roll {roll_number} based on rank {rank_data['position']}")
+                
+                # Update the student's roll number in User table
+                student = User.query.get(user_id)
+                if student:
+                    student.roll_number = roll_number
+                    print(f"  ✨ Updated User.roll_number for user {user_id} to {roll_number}")
             else:
-                # New student: assign roll number based on current rank
-                roll_number = idx + 1
-                print(f"🆕 User {user_id}: New student, assigned roll {roll_number}")
+                # For other exams: Inherit from previous month or assign new roll number
+                if user_id in prev_roll_map:
+                    roll_number = prev_roll_map[user_id]
+                    print(f"✅ User {user_id}: Inherited roll {roll_number} from previous month")
+                else:
+                    # New student: assign roll number based on current rank
+                    roll_number = idx + 1
+                    print(f"🆕 User {user_id}: New student, assigned roll {roll_number}")
             
             ranking = MonthlyRanking(
                 monthly_exam_id=exam_id,
@@ -789,10 +804,18 @@ def generate_monthly_ranking(exam_id):
         
         db.session.commit()
         
-        return success_response('Monthly rankings generated and saved successfully', {
+        # Prepare success message based on exam type
+        is_annual_exam = monthly_exam.term_name == 'বার্ষিক পরীক্ষা'
+        message = 'Monthly rankings generated and saved successfully'
+        if is_annual_exam:
+            message = '🎓 বার্ষিক পরীক্ষা rankings generated! Roll numbers updated based on final positions.'
+        
+        return success_response(message, {
             'rankings_count': updated_count,
             'exam_title': monthly_exam.title,
-            'total_students': len(rankings)
+            'total_students': len(rankings),
+            'is_annual_exam': is_annual_exam,
+            'roll_numbers_updated': is_annual_exam
         })
         
     except Exception as e:
@@ -1531,6 +1554,7 @@ def serialize_monthly_exam(exam):
         'id': exam.id,
         'title': exam.title,
         'description': exam.description,
+        'term_name': exam.term_name if hasattr(exam, 'term_name') else '',  # Add term_name
         'month': exam.month,
         'year': exam.year,
         'month_name': calendar.month_name[exam.month],

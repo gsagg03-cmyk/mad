@@ -81,6 +81,7 @@ class User(db.Model):
     guardian_phone = db.Column(db.String(20), nullable=True)
     mother_name = db.Column(db.String(200), nullable=True)
     emergency_contact = db.Column(db.String(20), nullable=True)
+    roll_number = db.Column(db.Integer, nullable=True)  # Student roll number (can be manually set or updated by annual exam)
     sms_count = db.Column(db.Integer, nullable=False, default=0)
     is_active = db.Column(db.Boolean, default=True)
     last_login = db.Column(db.DateTime, nullable=True)
@@ -488,6 +489,7 @@ class MonthlyExam(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(255), nullable=False)
     description = db.Column(db.Text, nullable=True)
+    term_name = db.Column(db.String(100), nullable=True)  # Protom Sayoyik, Ditio Samoik, Final, etc.
     month = db.Column(db.Integer, nullable=False)  # 1-12
     year = db.Column(db.Integer, nullable=False)
     total_marks = db.Column(db.Integer, nullable=False)
